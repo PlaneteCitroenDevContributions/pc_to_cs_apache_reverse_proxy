@@ -240,9 +240,13 @@ case "${REQUEST_URI}" in
 	# user entered a VIN number
 	#
 	jvin_field_in_body=$( sed -e '/VIN_OK_BUTTON/s/.*jvin=\([^\&]*\).*/\1/' "${in_file}" )
-	if [[ -n "${jvin_field_in_body}" ]]
+	wmi=$( sed -n '/VIN_OK_BUTTON/s/.*wmi=\(...\).*/\1/p' "${in_file}" )
+	vds=$( sed -n '/VIN_OK_BUTTON/s/.*vds=\(......\).*/\1/p' "${in_file}" )
+	vis=$( sed -n '/VIN_OK_BUTTON/s/.*vds=\(........\).*/\1/p' "${in_file}" )
+	computed_vin="${wmi}${vds}${vis}"
+	if [[ -n "${computed_vin}" ]]
 	then
-            generateStatisticEntry "${_guessed_authenticated_user_}" 'vin' "${jvin_field_in_body}"
+            generateStatisticEntry "${_guessed_authenticated_user_}" 'vin' "${computed_vin}"
 	fi
 
 	cp "${in_file}" "${corrected_in_file}"
